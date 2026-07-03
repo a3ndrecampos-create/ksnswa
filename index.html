@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turbo Truck - Pro Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at 50% 0%, #123a1a 0%, #050505 55%),
+                linear-gradient(180deg, #020402 0%, #000000 100%);
+            font-family: 'Rajdhani', 'Segoe UI', Arial;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* ---------- TOP HEADER ---------- */
+        #top-header {
+            width: 600px;
+            background: linear-gradient(180deg, rgba(15,20,15,0.97), rgba(5,8,5,0.97));
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            padding: 10px 12px 8px;
+            box-sizing: border-box;
+            border: 2px solid #2ecc71;
+            border-bottom: none;
+            border-radius: 14px 14px 0 0;
+            box-shadow: 0 0 25px rgba(46,204,113,0.25), inset 0 0 20px rgba(46,204,113,0.05);
+        }
+
+        #game-title {
+            font-family: 'Baloo 2', sans-serif;
+            font-weight: 800;
+            font-size: 20px;
+            text-align: center;
+            letter-spacing: 1px;
+            margin: -2px 0 8px;
+            background: linear-gradient(90deg, #2ecc71, #a3ff9e, #2ecc71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(46,204,113,0.4);
+        }
+
+        #win-ranking { display: flex; align-items: flex-end; justify-content: center; gap: 22px; margin-bottom: 10px; min-height: 78px; padding-top: 6px; }
+        .podium-slot { display: flex; flex-direction: column; align-items: center; }
+        .avatar-wrap { position: relative; }
+        .podium-avatar {
+            border-radius: 50%; object-fit: cover; background: #111;
+            background-size: 600% 600%; background-position: 0% 0%; background-repeat: no-repeat;
+            border: 3px solid var(--accent, gold); box-shadow: 0 0 16px var(--accent, gold);
+        }
+        .podium-slot.rank-1 .podium-avatar { width: 66px; height: 66px; border-width: 4px; }
+        .podium-slot.rank-2 .podium-avatar, .podium-slot.rank-3 .podium-avatar { width: 50px; height: 50px; }
+        .podium-avatar-initial {
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #1a1a1a, #000); color: #fff;
+            font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px;
+        }
+        .podium-slot.rank-1 { order: 2; }
+        .podium-slot.rank-2 { order: 1; }
+        .podium-slot.rank-3 { order: 3; }
+        .medal-badge {
+            position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+            font-size: 15px; background: #0c0f0c; border-radius: 50%; padding: 1px 4px;
+            border: 1px solid var(--accent, gold); line-height: 1;
+        }
+        .podium-count {
+            margin-top: 8px; font-size: 11px; font-weight: 800; color: #04160a;
+            background: var(--accent, gold); padding: 2px 9px; border-radius: 10px;
+            box-shadow: 0 0 10px var(--accent, gold); font-family: 'Baloo 2', sans-serif;
+        }
+        #win-ranking .empty-ranking { font-size: 11px; color: #666; font-weight: 700; }
+
+        #progress-container {
+            width: 100%; height: 18px; background: #000;
+            border-radius: 9px; border: 1px solid #333; overflow: hidden; position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+        }
+        #progress-bar {
+            height: 100%; width: 0%;
+            background: repeating-linear-gradient(135deg, #2ecc71 0 14px, #27ae60 14px 28px);
+            background-size: 200% 100%;
+            animation: stripes 1s linear infinite;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 12px #2ecc71;
+        }
+        @keyframes stripes { from { background-position: 0 0; } to { background-position: 40px 0; } }
+        #progress-text {
+            position: absolute; width: 100%; text-align: center; font-size: 10px;
+            font-weight: 800; line-height: 18px; color: white; letter-spacing: 0.5px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+        }
+
+        canvas { width: 600px; height: 60vh; background: #000; border: 2px solid #2ecc71; border-top: none; border-bottom: none; }
+
+        #waiting-label {
+            width: 600px; text-align: left; font-size: 13px; color: #2ecc71;
+            margin-top: 0; font-weight: 800; padding: 6px 10px;
+            background: rgba(0,0,0,0.6); letter-spacing: 0.5px;
+            border-left: 2px solid #2ecc71; border-right: 2px solid #2ecc71;
+        }
+        #waiting-room {
+            width: 600px; height: 100px; background: rgba(0,0,0,0.7);
+            display: flex; align-items: center; padding: 0 10px; overflow-x: auto; gap: 10px;
+            border: 2px solid #2ecc71; border-top: none; box-sizing: border-box; scrollbar-width: none;
+        }
+        #waiting-room::-webkit-scrollbar { display: none; }
+        .waiting-card {
+            display: flex; align-items: center; justify-content: center; min-width: 60px;
+            animation: jumpWave 1.2s infinite ease-in-out;
+        }
+        .waiting-avatar {
+            width: 60px; height: 60px; border-radius: 50%;
+            border: 3px solid var(--accent, #2ecc71);
+            box-shadow: 0 0 12px var(--accent, #2ecc71);
+            object-fit: cover; background: #111;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px; color: #fff;
+        }
+
+        @keyframes jumpWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* ---------- BOTTOM CONTROLS ---------- */
+        #bottom-controls {
+            width: 600px; display: flex; align-items: center; justify-content: center; gap: 10px;
+            background: linear-gradient(180deg, rgba(10,10,10,0.97), rgba(0,0,0,0.99));
+            padding: 10px; border: 2px solid #2ecc71; border-top: none;
+            border-radius: 0 0 14px 14px; box-shadow: 0 0 20px rgba(46,204,113,0.2);
+        }
+        #conn-status { font-size: 10px; display: flex; align-items: center; gap: 6px; color: #888; font-weight: 700; }
+        .dot { width: 10px; height: 10px; background: #444; border-radius: 50%; box-shadow: 0 0 5px #000; transition: 0.3s; }
+        .dot.online { background: #2ecc71; box-shadow: 0 0 10px #2ecc71; }
+
+        #player-tools { display: flex; gap: 6px; border-left: 1px solid #222; border-right: 1px solid #222; padding: 0 12px; }
+        #player-name {
+            padding: 6px 8px; background: #111; border: 1px solid #333; color: #2ecc71;
+            border-radius: 6px; font-size: 11px; width: 64px; font-weight: 700; font-family: 'Rajdhani', sans-serif;
+        }
+        .btn-action {
+            padding: 7px 12px; background: linear-gradient(180deg, #2ecc71, #219150);
+            border: none; color: #04160a; cursor: pointer; border-radius: 6px;
+            font-size: 11px; font-weight: 800; box-shadow: 0 3px 0 #16653a, 0 0 10px rgba(46,204,113,0.4);
+            transition: transform 0.08s, box-shadow 0.08s; font-family: 'Baloo 2', sans-serif;
+        }
+        .btn-action:active { transform: translateY(3px); box-shadow: 0 0 0 #16653a; }
+        #btn-config {
+            padding: 7px 12px; background: #111; border: 1px solid #333; color: #aaa;
+            cursor: pointer; border-radius: 6px; font-size: 10px; font-weight: 700;
+            transition: 0.15s;
+        }
+        #btn-config:hover { color: #2ecc71; border-color: #2ecc71; }
+
+        #btn-narrator {
+            padding: 7px 12px; background: #111; border: 1px solid #333; color: #aaa;
+            cursor: pointer; border-radius: 6px; font-size: 10px; font-weight: 700;
+            transition: 0.15s;
+        }
+        #btn-narrator.muted { color: #e74c3c; border-color: #e74c3c; }
+        #btn-narrator:not(.muted) { color: #2ecc71; border-color: #2ecc71; }
+
+        /* ---------- MODAL ---------- */
+        .modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 700px; max-width: 92vw; max-height: 88vh; overflow-y: auto;
+            background: #0c0f0c; border: 2px solid #2ecc71; border-radius: 14px;
+            padding: 16px; z-index: 3000; display: none; box-shadow: 0 0 40px rgba(46,204,113,0.35);
+            box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #2ecc71 #111;
+        }
+        .modal h3 { font-family: 'Baloo 2', sans-serif; }
+        .btn-reset {
+            width: 100%; margin-top: 10px; padding: 9px; background: linear-gradient(180deg, #e74c3c, #c0392b);
+            color: white; border: none; font-weight: 800; cursor: pointer; border-radius: 8px; font-size: 12px;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .modal input, .modal select {
+            font-family: 'Rajdhani', sans-serif; font-weight: 700; border-radius: 6px !important;
+        }
+
+        /* ---------- MODAL: PAINEL COMPLETO ---------- */
+        .modal-section {
+            background: #131813; border: 1px solid #1f2a1f; border-radius: 8px;
+            padding: 9px 11px; margin-bottom: 10px; box-sizing: border-box;
+        }
+        .modal-section-title {
+            font-size: 11px; color: #2ecc71; text-transform: uppercase; font-weight: 800;
+            margin-bottom: 7px; letter-spacing: 0.5px; font-family: 'Baloo 2', sans-serif;
+        }
+        .form-row { display: flex; gap: 8px; margin-bottom: 2px; align-items: center; flex-wrap: wrap; }
+        .input-dark {
+            padding: 7px 8px; background: #000; color: white; border: 1px solid #333;
+            border-radius: 6px; font-size: 11px; box-sizing: border-box;
+        }
+        .select-dark {
+            padding: 6px 8px; background: #000; color: white; border: 1px solid #333;
+            border-radius: 6px; font-size: 11px; height: 32px; box-sizing: border-box;
+        }
+        .btn-add {
+            background: linear-gradient(180deg, #2ecc71, #219150); border: none; color: #04160a;
+            padding: 6px 14px; cursor: pointer; font-weight: 800; font-size: 11px;
+            border-radius: 6px; height: 32px; font-family: 'Baloo 2', sans-serif;
+        }
+        .btn-add:hover { filter: brightness(1.1); }
+        .event-list-container {
+            max-height: 130px; overflow-y: auto; background: #090909; border: 1px solid #1f1f1f;
+            border-radius: 6px; padding: 2px 4px; box-sizing: border-box;
+        }
+        .event-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 5px 6px; font-size: 11px; border-bottom: 1px solid #171717; gap: 6px;
+        }
+        .event-item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .event-item:last-child { border-bottom: none; }
+        .event-actions-group { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+        .btn-test {
+            background: #1a6fd1; color: white; border: none; padding: 3px 9px;
+            border-radius: 5px; cursor: pointer; font-size: 10px; font-weight: 800;
+        }
+        .btn-test:hover { background: #1558a6; }
+        .btn-del {
+            color: #e74c3c; cursor: pointer; font-weight: 800; background: transparent;
+            border: none; padding: 0 3px; font-size: 15px;
+        }
+        .btn-del:hover { color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="top-header">
+        <div id="game-title">🚚 TURBO TRUCK</div>
+        <div id="win-ranking"></div>
+        <div id="progress-container">
+            <div id="progress-bar"></div>
+            <div id="progress-text">🏆 CORRIDA EM ANDAMENTO</div>
+        </div>
+    </div>
+
+    <canvas id="game" width="600" height="700"></canvas>
+    <div id="waiting-label">🔥 PRÓXIMOS NA FILA:</div>
+    <div id="waiting-room"></div>
+
+    <div id="bottom-controls">
+        <div id="conn-status">
+            <div id="connDot" class="dot"></div> TIKFINITY
+        </div>
+        <div id="player-tools">
+            <input type="text" id="player-name" placeholder="NOME">
+            <button class="btn-action" onclick="playerSelfSpawn()">🚗 Entrar</button>
+            <button class="btn-action" onclick="playerSelfNitro()">⚡ Nitro</button>
+        </div>
+        <button id="btn-config" onclick="toggleModal()">⚙️ CONFIG</button>
+        <button id="btn-narrator" onclick="toggleNarrator()">🔊 NARRADOR</button>
+    </div>
+
+    <div id="configModal" class="modal">
+        <h3 style="margin:0 0 10px 0; color:#2ecc71; font-size:15px; text-align:center;">⚙️ GERENCIADOR DE EVENTOS INTERATIVOS</h3>
+
+        <div class="modal-section">
+            <div class="modal-section-title">⚡ Configuração Isolada de Likes</div>
+            <div class="form-row">
+                <span style="font-size:11px; color:#aaa;">A cada</span>
+                <input type="number" id="likeThresholdInput" class="input-dark" style="width:60px; text-align:center;" min="1" value="10">
+                <span style="font-size:11px; color:#aaa;">Likes, executar:</span>
+                <select id="likeActionSelect" class="select-dark" style="flex:1;">
+                    <option value="CORACAO">Coração (Leve)</option>
+                    <option value="NITRO_D2">Nitro D2</option>
+                    <option value="NITRO_D4">Nitro D4 (Médio)</option>
+                    <option value="NITRO_D3">Super Nitro D3</option>
+                    <option value="SPAWN_RANDOM">Spawn Aleatório</option>
+                </select>
+                <button onclick="saveLikeConfig()" class="btn-add">SALVAR</button>
+                <button onclick="testTrigger('curtida_like')" class="btn-test" style="height:32px;">TESTAR</button>
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <div class="modal-section-title">👑 Configuração de Novo Membro (Member)</div>
+            <div class="form-row">
+                <span style="font-size:11px; color:#aaa; flex:1;">Quando um usuário se tornar membro:</span>
+                <select id="memberActionSelect" class="select-dark" style="width:220px;">
+                    <option value="SPAWN_RANDOM">Spawn Aleatório</option>
+                    <option value="SPAWN_ROXO">Spawn 🟣 Roxo</option>
+                    <option value="SPAWN_LARANJA">Spawn 🟠 Laranja</option>
+                    <option value="SPAWN_VERDE">Spawn 🟢 Verde</option>
+                    <option value="SPAWN_VERMELHO">Spawn 🔴 Vermelho</option>
+                    <option value="CORACAO">Coração (Leve)</option>
+                    <option value="NITRO_D2">Nitro D2</option>
+                    <option value="NITRO_D4">Nitro D4 (Médio)</option>
+                    <option value="NITRO_D3">Super Nitro D3</option>
+                </select>
+                <button onclick="saveMemberConfig()" class="btn-add">SALVAR</button>
+                <button onclick="testTrigger('membro')" class="btn-test" style="height:32px;">TESTAR</button>
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <div class="modal-section-title">📤 Configuração de Compartilhamento (Share)</div>
+            <div class="form-row">
+                <span style="font-size:11px; color:#aaa; flex:1;">Quando um usuário compartilhar a live:</span>
+                <select id="shareActionSelect" class="select-dark" style="width:220px;">
+                    <option value="SPAWN_RANDOM">Spawn Aleatório</option>
+                    <option value="SPAWN_ROXO">Spawn 🟣 Roxo</option>
+                    <option value="SPAWN_LARANJA">Spawn 🟠 Laranja</option>
+                    <option value="SPAWN_VERDE">Spawn 🟢 Verde</option>
+                    <option value="SPAWN_VERMELHO">Spawn 🔴 Vermelho</option>
+                    <option value="CORACAO">Coração (Leve)</option>
+                    <option value="NITRO_D2">Nitro D2</option>
+                    <option value="NITRO_D4">Nitro D4 (Médio)</option>
+                    <option value="NITRO_D3">Super Nitro D3</option>
+                </select>
+                <button onclick="saveShareConfig()" class="btn-add">SALVAR</button>
+                <button onclick="testTrigger('compartilhar')" class="btn-test" style="height:32px;">TESTAR</button>
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <div class="modal-section-title">🎁 Mapear Presentes &amp; Comandos de Chat</div>
+            <div class="form-row">
+                <select id="giftSelector" class="select-dark" style="width:220px;" onchange="syncGiftInput()">
+                    <option value="">-- Escolha um Presente --</option>
+                    <option value="CUSTOM">-- DIGITAR COMANDO DE CHAT --</option>
+                    <option value="14295">14295 - Dates</option>
+                    <option value="6926">6926 - Basketball</option>
+                    <option value="7250">7250 - Hot Water Bottle</option>
+                    <option value="13298">13298 - Wink Charm</option>
+                    <option value="13651">13651 - Go Popular</option>
+                    <option value="13282">13282 - Slay</option>
+                    <option value="12355">12355 - Club Cheers</option>
+                    <option value="9097">9097 - Birthday Cake</option>
+                    <option value="7073">7073 - Harvest Festival</option>
+                    <option value="9087">9087 - Flame Heart</option>
+                    <option value="7934">7934 - Heart Me</option>
+                    <option value="7213">7213 - Squirrel</option>
+                    <option value="6652">6652 - Lightning Bolt</option>
+                    <option value="6784">6784 - Cake Slice</option>
+                    <option value="6912">6912 - Sem descrição</option>
+                    <option value="5868">5868 - Sem descrição</option>
+                    <option value="7002">7002 - Garden Gnome</option>
+                    <option value="7038">7038 - Sem descrição</option>
+                    <option value="6890">6890 - Love You</option>
+                    <option value="5867">5867 - Sem descrição</option>
+                    <option value="5631">5631 - Sem descrição</option>
+                    <option value="5630">5630 - Sem descrição</option>
+                    <option value="5333">5333 - Coffee</option>
+                    <option value="6247">6247 - Heart</option>
+                    <option value="6246">6246 - Thumbs Up</option>
+                    <option value="6169">6169 - Tennis</option>
+                    <option value="6064">6064 - GG</option>
+                    <option value="6042">6042 - Mini Speaker</option>
+                    <option value="5827">5827 - Ice Cream Cone</option>
+                    <option value="5760">5760 - Weights</option>
+                    <option value="5655">5655 - Rose</option>
+                    <option value="5269">5269 - TikTok</option>
+                    <option value="9139">9139 - Team Bracelet</option>
+                    <option value="7136">7136 - Golden Player</option>
+                    <option value="10179">10179 - Lily of the Valley</option>
+                    <option value="10268">10268 - Easter Egg</option>
+                    <option value="12865">12865 - Bread</option>
+                    <option value="10604">10604 - Tofu</option>
+                    <option value="9287">9287 - Potato</option>
+                    <option value="8815">8815 - Pink Shoes</option>
+                    <option value="6813">6813 - Sem descrição</option>
+                    <option value="6705">6705 - Sem descrição</option>
+                    <option value="5983">5983 - Sem descrição</option>
+                    <option value="5547">5547 - Sem descrição</option>
+                    <option value="6416">6416 - Choc Chip Cookie</option>
+                    <option value="5719">5719 - Fire</option>
+                    <option value="5650">5650 - Mic</option>
+                    <option value="5487">5487 - Finger Heart</option>
+                    <option value="37">37 - Panda</option>
+                    <option value="6519">6519 - Guacamole</option>
+                    <option value="12356">12356 - Club Power</option>
+                    <option value="9622">9622 - Applause</option>
+                    <option value="8243">8243 - Cheer You Up</option>
+                    <option value="6484">6484 - Sem descrição</option>
+                    <option value="6113">6113 - Taco</option>
+                    <option value="6059">6059 - Hand Wave</option>
+                    <option value="13300">13300 - Heart Gaze</option>
+                    <option value="14560">14560 - Easter Potato</option>
+                    <option value="11108">11108 - EWC</option>
+                    <option value="5853">5853 - Gold Boxing Gloves</option>
+                    <option value="10521">10521 - Cherry Blossom Bunny</option>
+                    <option value="9947">9947 - Friendship Necklace</option>
+                    <option value="9458">9458 - ASMR Time</option>
+                    <option value="8913">8913 - Rosa</option>
+                    <option value="7341">7341 - Panther</option>
+                    <option value="6483">6483 - Sem descrição</option>
+                    <option value="6458">6458 - Sem descrição</option>
+                    <option value="6560">6560 - Tiny Diny</option>
+                    <option value="6240">6240 - Sem descrição</option>
+                    <option value="5984">5984 - Sem descrição</option>
+                    <option value="5327">5327 - Sem descrição</option>
+                    <option value="6249">6249 - Rugby Ball</option>
+                    <option value="6052">6052 - Gamepad</option>
+                    <option value="5657">5657 - Lollipop</option>
+                    <option value="14115">14115 - S Flowers</option>
+                    <option value="8552">8552 - Baby Fox</option>
+                    <option value="5740">5740 - Headphones</option>
+                    <option value="5919">5919 - Love You</option>
+                    <option value="5658">5658 - Perfume</option>
+                    <option value="5780">5780 - Bouquet Flower</option>
+                    <option value="6070">6070 - Mirror</option>
+                    <option value="5879">5879 - Doughnut</option>
+                    <option value="5852">5852 - Sem descrição</option>
+                    <option value="8259">8259 - Sign Language Love</option>
+                    <option value="5707">5707 - Love You</option>
+                    <option value="6047">6047 - Sem descrição</option>
+                    <option value="5792">5792 - Sem descrição</option>
+                    <option value="5584">5584 - Sem descrição</option>
+                    <option value="5530">5530 - Sem descrição</option>
+                    <option value="10300">10300 - Butterfly</option>
+                    <option value="8434">8434 - Ruby Red</option>
+                    <option value="7037">7037 - Sem descrição</option>
+                    <option value="6471">6471 - Hi May</option>
+                    <option value="9575">9575 - Family</option>
+                    <option value="9582">9582 - Sending Strength</option>
+                    <option value="14287">14287 - Murtabak</option>
+                    <option value="14126">14126 - Crescent Chain</option>
+                    <option value="14109">14109 - Mark of Love</option>
+                    <option value="13087">13087 - Bubble Gum</option>
+                    <option value="11180">11180 - Love Painting</option>
+                    <option value="12357">12357 - Club Victory</option>
+                    <option value="12678">12678 - Level-up Sparks</option>
+                    <option value="9096">9096 - Birthday Crown</option>
+                    <option value="8156">8156 - My Favourite</option>
+                    <option value="8130">8130 - Like-Pop</option>
+                    <option value="7883">7883 - Guitar</option>
+                    <option value="6525">6525 - Honorable Person</option>
+                    <option value="6559">6559 - Breakthrough Star</option>
+                    <option value="6793">6793 - Ranking Lit</option>
+                    <option value="6723">6723 - Guitar</option>
+                    <option value="5793">5793 - Play Samba</option>
+                    <option value="6435">6435 - Daffodils</option>
+                    <option value="6432">6432 - Star</option>
+                    <option value="6386">6386 - Sem descrição</option>
+                    <option value="6427">6427 - Hat and Mustache</option>
+                    <option value="6097">6097 - Little Crown</option>
+                    <option value="6104">6104 - Cap</option>
+                    <option value="5659">5659 - Paper Crane</option>
+                    <option value="13301">13301 - Singing Magic</option>
+                    <option value="7121">7121 - Marvelous Confetti</option>
+                    <option value="7264">7264 - Mishka Bear</option>
+                    <option value="7163">7163 - Mishka Bear</option>
+                    <option value="6968">6968 - Hand Heart</option>
+                    <option value="6960">6960 - Game Controller</option>
+                    <option value="6467">6467 - Game Controller</option>
+                    <option value="5566">5566 - Mishka Bear</option>
+                    <option value="5585">5585 - Confetti</option>
+                    <option value="5660">5660 - Hand Hearts</option>
+                    <option value="14000">14000 - Bowknot</option>
+                    <option value="6618">6618 - Socks and Sandals</option>
+                    <option value="5328">5328 - Sem descrição</option>
+                    <option value="5729">5729 - Butterfly</option>
+                    <option value="5915">5915 - Music Note</option>
+                    <option value="14294">14294 - Sparklers</option>
+                    <option value="14474">14474 - Ramadan Moon</option>
+                    <option value="13981">13981 - Love Charger</option>
+                    <option value="13075">13075 - Cheering Crab</option>
+                    <option value="11177">11177 - Coffee Magic</option>
+                    <option value="10573">10573 - Massage for You</option>
+                    <option value="10560">10560 - Stinging Bee</option>
+                    <option value="9589">9589 - Birthday Glasses</option>
+                    <option value="8600">8600 - Sending Positivity</option>
+                    <option value="8066">8066 - Goggles</option>
+                    <option value="7927">7927 - Puppy Love</option>
+                    <option value="7839">7839 - Shiba Inu</option>
+                    <option value="7549">7549 - Gamer Cat</option>
+                    <option value="7166">7166 - Roman Empire</option>
+                    <option value="6713">6713 - Cheer For You</option>
+                    <option value="6619">6619 - Sem descrição</option>
+                    <option value="6795">6795 - Ranking Lit</option>
+                    <option value="6794">6794 - Ranking Lit</option>
+                    <option value="6796">6796 - Ranking Lit</option>
+                    <option value="6744">6744 - Sem descrição</option>
+                    <option value="6671">6671 - Love You</option>
+                    <option value="6486">6486 - Sem descrição</option>
+                    <option value="5794">5794 - Sem descrição</option>
+                    <option value="6436">6436 - Love Focus</option>
+                    <option value="6437">6437 - Garland Headpiece</option>
+                    <option value="6194">6194 - Sem descrição</option>
+                    <option value="5937">5937 - Hanging Lights</option>
+                    <option value="5880">5880 - Lock and Key</option>
+                    <option value="5586">5586 - Hearts</option>
+                    <option value="5734">5734 - Goggles</option>
+                    <option value="5509">5509 - Sunglasses</option>
+                    <option value="5896">5896 - Sem descrição</option>
+                    <option value="5599">5599 - Gold Necklace</option>
+                    <option value="5326">5326 - Sem descrição</option>
+                    <option value="10547">10547 - Pinch Face</option>
+                    <option value="5532">5532 - Sem descrição</option>
+                    <option value="14142">14142 - Ramadan Crescent</option>
+                    <option value="8141">8141 - Ramadan Crescent</option>
+                    <option value="14418">14418 - Ramadan Crescent</option>
+                    <option value="13073">13073 - Butterfly for You</option>
+                    <option value="11808">11808 - Rock Star</option>
+                    <option value="11183">11183 - Play for You</option>
+                    <option value="11179">11179 - Naughty Chicken</option>
+                    <option value="10574">10574 - Dancing Flower</option>
+                    <option value="9465">9465 - Fruit Friends</option>
+                    <option value="8873">8873 - TikTok Crown</option>
+                    <option value="8260">8260 - Elephant Trunk</option>
+                    <option value="7503">7503 - We Love</option>
+                    <option value="8111">8111 - Superpower</option>
+                    <option value="7222">7222 - Full Moon</option>
+                    <option value="6868">6868 - Hedgehog</option>
+                    <option value="6752">6752 - Friend</option>
+                    <option value="6531">6531 - Sem descrição</option>
+                    <option value="6532">6532 - Dancing Cactus</option>
+                    <option value="6050">6050 - Sem descrição</option>
+                    <option value="6034">6034 - Sem descrição</option>
+                    <option value="5902">5902 - Bridal Veil</option>
+                    <option value="6265">6265 - Duck</option>
+                    <option value="6267">6267 - Corgi</option>
+                    <option value="6007">6007 - Boxing Gloves</option>
+                    <option value="5882">5882 - Rock 'n' Roll</option>
+                    <option value="13987">13987 - Feather Mask</option>
+                    <option value="5329">5329 - Sem descrição</option>
+                    <option value="5661">5661 - Air Dancer</option>
+                    <option value="6071">6071 - Birthday Cake</option>
+                    <option value="5843">5843 - Sem descrição</option>
+                    <option value="14214">14214 - Let Butterfly Dances</option>
+                    <option value="14507">14507 - Ketupat Tree</option>
+                    <option value="14131">14131 - Ramadan Gift Box</option>
+                    <option value="14110">14110 - You Are Loved</option>
+                    <option value="11181">11181 - Tom's Hug</option>
+                    <option value="11178">11178 - Relaxed Goose</option>
+                    <option value="12210">12210 - Rosie the Rose Bean</option>
+                    <option value="12211">12211 - Jollie the Joy Bean</option>
+                    <option value="12212">12212 - Rocky the Rock Bean</option>
+                    <option value="12213">12213 - Sage the Smart Bean</option>
+                    <option value="10395">10395 - Gaming Headset</option>
+                    <option value="8107">8107 - Flower Flight</option>
+                    <option value="9825">9825 - Magic Rhythm</option>
+                    <option value="8852">8852 - Cotton the Seal</option>
+                    <option value="8914">8914 - Forever Rosa</option>
+                    <option value="6073">6073 - Sweet Dreams</option>
+                    <option value="5899">5899 - Swing</option>
+                    <option value="13999">13999 - Wishing Cake</option>
+                    <option value="6205">6205 - Love Chat</option>
+                    <option value="5662">5662 - Necklace</option>
+                    <option value="11809">11809 - Beating Heart</option>
+                    <option value="14002">14002 - Fairy Mask</option>
+                    <option value="13983">13983 - Fortune Kitty</option>
+                    <option value="8750">8750 - Gold Microphone</option>
+                    <option value="8244">8244 - Hands Up</option>
+                    <option value="6415">6415 - Music</option>
+                    <option value="5731">5731 - Coral</option>
+                    <option value="10669">10669 - Future City</option>
+                    <option value="7841">7841 - With You</option>
+                    <option value="8604">8604 - Starfish Bay</option>
+                    <option value="8263">8263 - Yellow Bus</option>
+                    <option value="5627">5627 - Romantic Carriage</option>
+                    <option value="9467">9467 - Lili the Leopard</option>
+                    <option value="14293">14293 - Ramadan Night</option>
+                    <option value="9095">9095 - Birthday Party</option>
+                    <option value="8247">8247 - Happy Party</option>
+                    <option value="6790">6790 - Celebration Time</option>
+                    <option value="10176">10176 - 2nd Anniversary</option>
+                    <option value="6089">6089 - Sports Car</option>
+                    <option value="11599">11599 - Dubai</option>
+                    <option value="8420">8420 - Star Throne</option>
+                    <option value="8104">8104 - Monster Truck</option>
+                    <option value="7764">7764 - Star Throne</option>
+                    <option value="7078">7078 - Match Cup</option>
+                    <option value="8916">8916 - Leon and Lili</option>
+                    <option value="6103">6103 - Yacht</option>
+                    <option value="5803">5803 - Beach House</option>
+                    <option value="13307">13307 - Luxury Yacht</option>
+                    <option value="8417">8417 - Octopus</option>
+                    <option value="6203">6203 - Sunset Speedway</option>
+                    <option value="6149">6149 - Interstellar</option>
+                    <option value="7627">7627 - Falcon</option>
+                    <option value="6271">6271 - Falcon</option>
+                    <option value="6367">6367 - Falcon</option>
+                    <option value="10177">10177 - 3rd Anniversary</option>
+                    <option value="8599">8599 - Convertible Car</option>
+                    <option value="8419">8419 - Red Lightning</option>
+                    <option value="6892">6892 - Race Car</option>
+                    <option value="12680">12680 - Level-up Spectacle</option>
+                    <option value="6520">6520 - Camping Night</option>
+                    <option value="14310">14310 - Tidecaller Trident</option>
+                    <option value="13790">13790 - Invincible Hammer</option>
+                    <option value="11586">11586 - Party On&On</option>
+                    <option value="10670">10670 - Future Journey</option>
+                    <option value="8737">8737 - Speedster</option>
+                    <option value="8912">8912 - Rosa Nebula</option>
+                    <option value="9086">9086 - Man V Seagull</option>
+                    <option value="8435">8435 - Pyramids</option>
+                    <option value="8387">8387 - Peacock</option>
+                    <option value="7978">7978 - Leopard</option>
+                    <option value="7598">7598 - Pirate's Ship</option>
+                    <option value="7911">7911 - Mammoth</option>
+                    <option value="5954">5954 - Planet</option>
+                    <option value="9466">9466 - Amusement Park</option>
+                    <option value="14129">14129 - Ramadan Celebration</option>
+                    <option value="14132">14132 - Ramadan Celebration</option>
+                    <option value="10398">10398 - Spark</option>
+                    <option value="7125">7125 - Premium Shuttle</option>
+                    <option value="6833">6833 - Castle Fantasy</option>
+                    <option value="6751">6751 - TikTok Shuttle</option>
+                    <option value="5930">5930 - Rocket</option>
+                    <option value="14311">14311 - Undersea Kingdom</option>
+                    <option value="13791">13791 - Chasing Glory</option>
+                    <option value="7987">7987 - Griffin</option>
+                    <option value="7400">7400 - Adam's Dream</option>
+                    <option value="7319">7319 - Phoenix</option>
+                    <option value="7610">7610 - Dragon Flame</option>
+                    <option value="6625">6625 - Towards the Future</option>
+                    <option value="7311">7311 - Knee Sliding</option>
+                    <option value="6369">6369 - Lion</option>
+                    <option value="12260">12260 - TikTok Houses Glory</option>
+                    <option value="8814">8814 - Superhero Fight</option>
+                    <option value="8602">8602 - Gorilla</option>
+                    <option value="8391">8391 - Sam the Whale</option>
+                    <option value="8456">Zeus</option>
+                    <option value="7823">7823 - Leon and Lion</option>
+                    <option value="8381">8381 - Seal and Whale</option>
+                    <option value="7312">7312 - TikTok Universe+</option>
+                    <option value="6039">6039 - TikTok Universe</option>
+                    <option value="8651">8651 - Thunder Falcon</option>
+                    <option value="8582">8582 - TikTok Stars</option>
+                    <option value="9092">9092 - Fire Phoenix</option>
+                    <option value="14312">14312 - Lord Marcellus</option>
+                    <option value="13792">13792 - Julius the Champion</option>
+                    <option value="9427">9427 - Pegasus</option>
+                    <option value="9101">9101 - TikTok Universe</option>
+                    <option value="9072">9072 - TikTok Universe</option>
+                </select>
+                <input type="text" id="cmdInput" placeholder="Código ou palavra" class="input-dark" style="width:110px;">
+                <select id="actionSelect" class="select-dark" style="flex:1;">
+                    <option value="SPAWN_RANDOM">Spawn Aleatório</option>
+                    <option value="SPAWN_ROXO">Spawn 🟣 Roxo</option>
+                    <option value="SPAWN_LARANJA">Spawn 🟠 Laranja</option>
+                    <option value="SPAWN_VERDE">Spawn 🟢 Verde</option>
+                    <option value="SPAWN_VERMELHO">Spawn 🔴 Vermelho</option>
+                    <option value="CORACAO">Coração (Leve)</option>
+                    <option value="NITRO_D2">Nitro D2</option>
+                    <option value="NITRO_D4">Nitro D4 (Médio)</option>
+                    <option value="NITRO_D3">Super Nitro D3</option>
+                </select>
+                <button onclick="addEvent()" class="btn-add">ADD</button>
+            </div>
+        </div>
+
+        <div class="modal-section" style="margin-bottom:5px;">
+            <div class="modal-section-title">📋 Lista de Comandos Ativos Atualmente</div>
+            <div id="event-list" class="event-list-container"></div>
+        </div>
+
+        <button class="btn-reset" onclick="resetRanking()">RESETAR RANKING</button>
+        <button onclick="toggleModal()" style="width:100%; margin-top:5px; padding:8px; background:#333; color:white; border:none; cursor:pointer; border-radius:8px; font-weight:700;">FECHAR</button>
+    </div>
+
+<script>
+const canvas = document.getElementById("game");
+const avatarCache = {};
+const ctx = canvas.getContext("2d");
+const LANE_H = 84, PADDING_TOP = 18, DISTANCIA_FINAL = 12000, PATH = "assets/";
+
+let raceStarted = false, winnerDeclared = false, showPodiumScreen = false, cameraX = 0, frameCounter = 0, countdown = -1;
+let prevCountdown = -1, countdownAnimFrame = 0;
+let runners = [], waitingQueue = [], activeFoods = [], particles = [], confetti = [], shakeFrames = 0;
+
+let winStats = JSON.parse(localStorage.getItem('gp_win_stats')) || {};
+let eventMappings = JSON.parse(localStorage.getItem('gp_events')) || {
+    "membro": "SPAWN_RANDOM",
+    "compartilhar": "SPAWN_RANDOM",
+    "curtida_like": "CORACAO"
+};
+let likeThreshold = parseInt(localStorage.getItem('gp_like_threshold')) || 10;
+let likeCounter = 0;
+let likeCooldown = false;
+
+// ---------- CARROS (sprite sheets já foram recortados em 1 imagem limpa por cor) ----------
+const CAR_TYPES = ['roxo', 'laranja', 'verde', 'vermelho'];
+const CAR_COLORS = { roxo: '#a855f7', laranja: '#f97316', verde: '#22c55e', vermelho: '#ef4444' };
+const spritesPista = {};
+CAR_TYPES.forEach(t => spritesPista[t] = new Image());
+const imgBackground = new Image();
+
+const powerConfig = {
+    CORACAO: { img: new Image(), file: 'poderroxo.png', boost: 2.0, duration: 30, color: '#a855f7' },
+    NITRO_D2: { img: new Image(), file: 'poderamarelo.png', boost: 5.5, duration: 50, color: '#f5d20b' },
+    NITRO_D4: { img: new Image(), file: 'podervermelho.png', boost: 6.8, duration: 60, color: '#ff0000' },
+    NITRO_D3: { img: new Image(), file: 'poderverde.png', boost: 8.0, duration: 70, color: '#22c55e' }
+};
+
+// ---------- ÁUDIO (sintetizado, sem arquivos externos) ----------
+let audioCtx = null;
+function initAudio() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+document.addEventListener('click', initAudio, { once: true });
+document.addEventListener('touchstart', initAudio, { once: true });
+
+function beep(freq, dur = 0.15, type = 'sine', vol = 0.25, delay = 0) {
+    if (!audioCtx) return;
+    const t0 = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur);
+}
+function playCountdownBeep() { beep(440, 0.12, 'square', 0.3); }
+function playGoHorn() { beep(200, 0.08, 'sawtooth', 0.3); beep(900, 0.35, 'square', 0.3, 0.05); }
+function playBoostSFX() { beep(600, 0.08, 'sawtooth', 0.18); beep(1300, 0.14, 'sawtooth', 0.14, 0.05); }
+function playWinSFX() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.22, 'square', 0.28, i * 0.12)); }
+
+// ---------- NARRADOR (Web Speech API) ----------
+let narratorEnabled = true;
+let narratorVoice = null;
+
+function pickNarratorVoice() {
+    if (!('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    narratorVoice =
+        voices.find(v => v.lang === 'pt-BR' && /male|Male|Ricardo|Daniel|Felipe/i.test(v.name)) ||
+        voices.find(v => v.lang === 'pt-BR') ||
+        voices.find(v => v.lang && v.lang.startsWith('pt')) ||
+        null;
+}
+if ('speechSynthesis' in window) {
+    pickNarratorVoice();
+    window.speechSynthesis.onvoiceschanged = pickNarratorVoice;
+}
+
+function narrar(texto) {
+    if (!narratorEnabled || !('speechSynthesis' in window)) return;
+    try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(texto);
+        u.lang = 'pt-BR';
+        if (narratorVoice) u.voice = narratorVoice;
+        u.rate = 1.12;
+        u.pitch = 0.95;
+        u.volume = 1;
+        window.speechSynthesis.speak(u);
+    } catch (e) {}
+}
+
+function toggleNarrator() {
+    narratorEnabled = !narratorEnabled;
+    const btn = document.getElementById('btn-narrator');
+    btn.classList.toggle('muted', !narratorEnabled);
+    btn.textContent = narratorEnabled ? '🔊 NARRADOR' : '🔇 NARRADOR';
+    if (!narratorEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+// ---- narração de posição (top 3) ----
+let lastTop3Key = "", lastNarrationFrame = -9999;
+const NARRATION_COOLDOWN = 150; // ~2.5s a 60fps
+
+const frasesLideranca = [
+    n => `${n} assume a liderança!`,
+    n => `${n} na frente de todo mundo!`,
+    n => `${n} dispara na ponta!`
+];
+const frasesTop3 = [
+    (a, b, c) => `Top três agora: ${a} em primeiro, ${b} em segundo, e ${c} em terceiro!`,
+    (a, b, c) => `${a} lidera, seguido por ${b} e ${c}!`,
+    (a, b, c) => `Mudança no pódio! ${a}, depois ${b}, e ${c}!`
+];
+
+function checkTop3Narration() {
+    if (!raceStarted || winnerDeclared || showPodiumScreen) return;
+    const standings = [...runners].sort((a, b) => b.x - a.x);
+    const top3 = standings.slice(0, 3);
+    if (top3.length === 0) return;
+
+    const key = top3.map(r => r.name).join('|');
+    if (key === lastTop3Key) return;
+    if (frameCounter - lastNarrationFrame < NARRATION_COOLDOWN) return;
+
+    lastTop3Key = key;
+    lastNarrationFrame = frameCounter;
+
+    let frase;
+    if (top3.length === 1) {
+        frase = frasesLideranca[Math.floor(Math.random() * frasesLideranca.length)](top3[0].name);
+    } else if (top3.length === 2) {
+        frase = `${top3[0].name} na liderança, seguido de ${top3[1].name}!`;
+    } else {
+        frase = frasesTop3[Math.floor(Math.random() * frasesTop3.length)](top3[0].name, top3[1].name, top3[2].name);
+    }
+    narrar(frase);
+}
+
+// ---- narração de impulso (nitro) ----
+const frasesImpulso = [
+    n => `${n} ativa o impulso!`,
+    n => `Impulso! ${n} dá um baita acelerada!`,
+    n => `${n} pisa fundo no impulso!`
+];
+function narrarImpulso(nome) {
+    narrar(frasesImpulso[Math.floor(Math.random() * frasesImpulso.length)](nome));
+}
+
+function updateWinRankingUI() {
+    const sorted = Object.entries(winStats).sort((a, b) => b[1].wins - a[1].wins).slice(0, 3);
+    const el = document.getElementById('win-ranking');
+    if (sorted.length === 0) {
+        el.innerHTML = `<span class="empty-ranking">🏁 Nenhum vencedor ainda</span>`;
+        return;
+    }
+    const medalColors = ['#ffd700', '#c0c0c0', '#cd7f32'];
+    const medalEmoji = ['🥇', '🥈', '🥉'];
+    el.innerHTML = sorted.map(([name, data], i) => `
+        <div class="podium-slot rank-${i + 1}" style="--accent:${medalColors[i]}">
+            <div class="avatar-wrap">
+                ${data.avatarUrl
+                    ? `<img class="podium-avatar" src="${data.avatarUrl}">`
+                    : `<div class="podium-avatar podium-avatar-initial">${name.substring(0,1).toUpperCase()}</div>`
+                }
+                <span class="medal-badge">${medalEmoji[i]}</span>
+            </div>
+            <span class="podium-count">${data.wins}x</span>
+        </div>
+    `).join('');
+}
+
+function resetRanking() {
+    if (confirm("Deseja zerar o ranking?")) {
+        winStats = {}; localStorage.removeItem('gp_win_stats'); updateWinRankingUI();
+    }
+}
+
+function loadAssets() {
+    CAR_TYPES.forEach(t => { spritesPista[t].src = `${PATH}${t}.png`; });
+    imgBackground.src = `${PATH}bkc.png`;
+    Object.values(powerConfig).forEach(p => p.img.src = `${PATH}${p.file}`);
+}
+
+function drawFinishLine(x) {
+    const size = 14;
+    for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < Math.ceil(LANE_H / size); j++) {
+            ctx.fillStyle = ((i + j) % 2 === 0) ? '#fff' : '#111';
+            ctx.fillRect(x, i * LANE_H + PADDING_TOP + j * size, 15, size);
+        }
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.15)";
+    ctx.fillRect(x - 3, PADDING_TOP, 3, 8 * LANE_H);
+}
+
+function spawnBoostParticle(x, y, color) {
+    particles.push({
+        x: x - 55 + Math.random() * 10,
+        y: y + (Math.random() - 0.5) * 20,
+        vx: -(3 + Math.random() * 3),
+        vy: (Math.random() - 0.5) * 2,
+        life: 1,
+        size: 3 + Math.random() * 3,
+        color
+    });
+}
+
+function updateAndDrawParticles() {
+    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.035; });
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 10; ctx.shadowColor = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    });
+}
+
+function update() {
+    try {
+        _updateInner();
+    } catch (err) {
+        console.error("Erro no loop do jogo (frame ignorado):", err);
+    }
+    requestAnimationFrame(update);
+}
+
+function _updateInner() {
+    if (showPodiumScreen) { renderPodium(); return; }
+    ctx.clearRect(0, 0, 600, 700); frameCounter++;
+
+    if (raceStarted && !winnerDeclared) {
+        let maxPos = Math.max(...runners.map(r => r.x));
+        cameraX += (Math.min(maxPos - 150, DISTANCIA_FINAL - 550) - cameraX) * 0.15;
+        document.getElementById('progress-bar').style.width = Math.min((maxPos / DISTANCIA_FINAL) * 100, 100) + "%";
+    }
+
+    ctx.save();
+    if (shakeFrames > 0) {
+        ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+        shakeFrames--;
+    }
+
+    if (imgBackground.complete && imgBackground.naturalWidth) {
+        ctx.save(); ctx.translate(-cameraX, 0);
+        ctx.drawImage(imgBackground, 0, 0, DISTANCIA_FINAL + 800, canvas.height);
+        ctx.restore();
+    }
+
+    ctx.save(); ctx.translate(-cameraX, 0);
+    for (let i = 0; i < 8; i++) {
+        const y = i * LANE_H + PADDING_TOP;
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.strokeRect(cameraX - 100, y, 800 + DISTANCIA_FINAL, LANE_H);
+    }
+
+    drawFinishLine(DISTANCIA_FINAL);
+
+    activeFoods.forEach(f => {
+        if (!f.collected) {
+            const conf = powerConfig[f.powerKey];
+            if (conf && conf.img.complete && conf.img.naturalWidth) {
+                // ---- animação via sprite sheet 6x6 (36 frames) ----
+                const pCols = 6, pRows = 6;
+                const pFrameW = conf.img.naturalWidth / pCols;
+                const pFrameH = conf.img.naturalHeight / pRows;
+                f.animTimer = (f.animTimer || 0) + 0.22;
+                const pFrameIndex = Math.floor(f.animTimer) % (pCols * pRows);
+                const pCol = pFrameIndex % pCols;
+                const pRow = Math.floor(pFrameIndex / pCols);
+
+                ctx.save();
+                ctx.shadowBlur = 15; ctx.shadowColor = conf.color;
+                ctx.drawImage(conf.img, pCol * pFrameW, pRow * pFrameH, pFrameW, pFrameH, f.x - 25, f.y - 25, 50, 50);
+                ctx.restore();
+            }
+            runners.forEach(r => {
+                if (!r.finished && r.name === f.targetName && Math.abs(r.x - f.x) < 45) {
+                    f.collected = true; r.boostColor = conf.color;
+                    for (let i = 0; i < conf.duration; i++) r.boostQueue.push(conf.boost);
+                    playBoostSFX();
+                    if (f.powerKey.startsWith('NITRO_')) narrarImpulso(r.name);
+                }
+            });
+        }
+    });
+
+    runners.forEach(r => {
+        if (raceStarted && !r.finished) {
+            let b = r.boostQueue.length > 0 ? r.boostQueue.shift() : 0;
+            r.boostActive = b > 0;
+            r.x += r.baseSpeed + b + (Math.random() * 0.5);
+
+            if (r.x >= DISTANCIA_FINAL) {
+                r.finished = true; r.rank = runners.filter(p => p.finished).length;
+                if (r.rank === 1) {
+                    winnerDeclared = true;
+                    shakeFrames = 15;
+                    if (!winStats[r.name]) winStats[r.name] = { wins: 0, type: r.type, avatarUrl: r.avatarUrl };
+                    winStats[r.name].wins++;
+                    winStats[r.name].type = r.type;
+                    winStats[r.name].avatarUrl = r.avatarUrl;
+                    localStorage.setItem('gp_win_stats', JSON.stringify(winStats));
+                    updateWinRankingUI();
+                    playWinSFX();
+                }
+                if (runners.every(p => p.finished)) autoReset();
+            }
+        }
+
+        const img = spritesPista[r.type];
+        if (img && img.complete && img.naturalWidth) {
+            // ---- animação via sprite sheet 6x6 (36 frames reais de suspensão/balanço) ----
+            const cols = 6, rows = 6;
+            const frameW = img.naturalWidth / cols;
+            const frameH = img.naturalHeight / rows;
+            if (raceStarted && !r.finished) {
+                r.animTimer = (r.animTimer || 0) + (r.boostActive ? 0.55 : 0.22);
+            } else {
+                r.animTimer = (r.animTimer || 0) + 0.08;
+            }
+            const frameIndex = Math.floor(r.animTimer) % (cols * rows);
+            const col = frameIndex % cols;
+            const row = Math.floor(frameIndex / cols);
+
+            ctx.save();
+            ctx.translate(r.x, r.y);
+
+            if (r.boostActive) {
+                ctx.shadowBlur = 32; ctx.shadowColor = r.boostColor;
+                if (frameCounter % 2 === 0) spawnBoostParticle(r.x, r.y, r.boostColor);
+            }
+
+            const tilt = r.boostActive ? -6 : 0;
+            ctx.rotate(tilt * Math.PI / 180);
+
+            const carW = 150, carH = carW * (frameH / frameW);
+            ctx.drawImage(img, col * frameW, row * frameH, frameW, frameH, -carW / 2, -carH / 2, carW, carH);
+            ctx.restore();
+
+            {
+                ctx.save();
+                const size = 46;
+                const x = r.x - size / 2;
+                const y = r.y - carH * 0.32 - size / 2;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                if (r.avatar && r.avatar.complete && r.avatar.naturalWidth) {
+                    ctx.drawImage(r.avatar, x, y, size, size);
+                } else {
+                    ctx.fillStyle = "#141414";
+                    ctx.fillRect(x, y, size, size);
+                    ctx.fillStyle = "#fff";
+                    ctx.font = "800 20px 'Baloo 2', sans-serif";
+                    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                    ctx.fillText((r.name || "?").substring(0, 1).toUpperCase(), x + size / 2, y + size / 2 + 1);
+                    ctx.textBaseline = "alphabetic";
+                }
+                ctx.restore();
+                ctx.beginPath();
+                ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "#fff";
+                ctx.shadowBlur = 6; ctx.shadowColor = "#000";
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+    });
+
+    updateAndDrawParticles();
+    ctx.restore();
+    ctx.restore();
+
+    checkTop3Narration();
+
+    if (countdown >= 0) renderContagem();
+}
+
+function renderContagem() {
+    const numeros = ["3", "2", "1", "GO!"];
+    const cores = ["#ff3333", "#ffaa00", "#f5d20b", "#22c55e"];
+
+    if (countdown !== prevCountdown) { prevCountdown = countdown; countdownAnimFrame = 0; }
+    countdownAnimFrame++;
+
+    // easing "pop": entra grande e estoura, some com bounce leve, depois assenta em 1
+    const t = Math.min(countdownAnimFrame / 14, 1);
+    const overshoot = 1.7;
+    const eased = 1 - Math.pow(1 - t, 3);
+    const scale = 1 + (overshoot - 1) * (1 - eased) * (1 - eased);
+    const opacity = Math.min(countdownAnimFrame / 5, 1);
+    const idlePulse = 1 + Math.sin(frameCounter * 0.25) * 0.02;
+
+    const cor = cores[countdown];
+    const isGo = countdown === 3;
+
+    ctx.save();
+    ctx.translate(300, 350);
+
+    // ---- véu escuro para destacar o número ----
+    ctx.save();
+    ctx.globalAlpha = 0.35 * opacity;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(-300, -350, 600, 700);
+    ctx.restore();
+
+    ctx.globalAlpha = opacity;
+
+    // ---- anel de energia giratório atrás do número ----
+    ctx.save();
+    ctx.rotate(frameCounter * (isGo ? 0.12 : 0.05));
+    const ringR = 145 * (0.9 + 0.1 * scale);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = cor;
+    ctx.shadowBlur = 25; ctx.shadowColor = cor;
+    ctx.globalAlpha = 0.55 * opacity;
+    ctx.setLineDash([26, 18]);
+    ctx.beginPath(); ctx.arc(0, 0, ringR, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // ---- disco de fundo ----
+    ctx.save();
+    ctx.globalAlpha = 0.5 * opacity;
+    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, 150);
+    grad.addColorStop(0, cor);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, 150, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // ---- número / GO! ----
+    ctx.scale(scale * idlePulse, scale * idlePulse);
+    ctx.font = isGo ? "900 150px 'Baloo 2', sans-serif" : "900 210px 'Baloo 2', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+    ctx.shadowBlur = 35; ctx.shadowColor = cor;
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = "rgba(0,0,0,0.75)";
+    ctx.strokeText(numeros[countdown], 0, 8);
+
+    ctx.fillStyle = cor;
+    ctx.fillText(numeros[countdown], 0, 8);
+
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.shadowBlur = 0;
+    ctx.strokeText(numeros[countdown], 0, 8);
+
+    ctx.restore();
+}
+
+function generateConfetti() {
+    confetti = [];
+    const palette = ['#a855f7', '#f97316', '#22c55e', '#ef4444', '#ffd700', '#ffffff'];
+    for (let i = 0; i < 90; i++) {
+        confetti.push({
+            x: Math.random() * 600,
+            y: -Math.random() * 400,
+            vy: 2 + Math.random() * 3,
+            vx: (Math.random() - 0.5) * 2,
+            rot: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            size: 5 + Math.random() * 6,
+            color: palette[Math.floor(Math.random() * palette.length)]
+        });
+    }
+}
+
+function roundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+}
+
+function renderPodium() {
+    const winners = [...runners].sort((a, b) => (a.rank || 99) - (b.rank || 99));
+
+    // fundo com glow radial
+    const bgGrad = ctx.createRadialGradient(300, 480, 40, 300, 480, 420);
+    bgGrad.addColorStop(0, 'rgba(46,204,113,0.16)');
+    bgGrad.addColorStop(1, 'rgba(4,8,4,0.98)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 600, 700);
+
+    // confete
+    confetti.forEach(c => {
+        c.y += c.vy; c.x += c.vx; c.rot += c.rotSpeed;
+        if (c.y > 700) { c.y = -10; c.x = Math.random() * 600; }
+        ctx.save();
+        ctx.translate(c.x, c.y); ctx.rotate(c.rot * Math.PI / 180);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+        ctx.restore();
+    });
+
+    // título
+    ctx.textAlign = "center";
+    const titlePulse = 1 + Math.sin(frameCounter * 0.08) * 0.03;
+    ctx.save();
+    ctx.translate(300, 110); ctx.scale(titlePulse, titlePulse);
+    ctx.font = "900 38px 'Baloo 2', sans-serif";
+    ctx.shadowBlur = 22; ctx.shadowColor = "gold";
+    ctx.fillStyle = "gold";
+    ctx.fillText("🏆 VENCEDORES 🏆", 0, 0);
+    ctx.restore();
+    ctx.shadowBlur = 0;
+    ctx.font = "600 13px 'Rajdhani', sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.fillText("OS CRAQUES DESSA CORRIDA", 300, 138);
+
+    // pódio (blocos com gradiente + brilho)
+    const podiumOrder = [1, 0, 2]; // 2º, 1º, 3º
+    const positions = [
+        { x: 150, h: 100, top: '#e8e8e8', base: '#a8a8a8', ring: '#c0c0c0' },
+        { x: 300, h: 150, top: '#fff2b0', base: '#e0a900', ring: '#ffd700' },
+        { x: 450, h: 68, top: '#f0c49a', base: '#a5622c', ring: '#cd7f32' }
+    ];
+    const baseY = 610;
+
+    podiumOrder.forEach((rankIdx, slot) => {
+        const r = winners[rankIdx];
+        const pos = positions[slot];
+
+        // bloco do pódio
+        ctx.save();
+        const blockGrad = ctx.createLinearGradient(0, baseY - pos.h, 0, baseY);
+        blockGrad.addColorStop(0, pos.top);
+        blockGrad.addColorStop(1, pos.base);
+        ctx.fillStyle = blockGrad;
+        ctx.shadowBlur = 22; ctx.shadowColor = pos.ring;
+        roundedRect(pos.x - 58, baseY - pos.h, 116, pos.h, 12);
+        ctx.fill();
+        ctx.restore();
+
+        // brilho diagonal no topo do bloco
+        ctx.save();
+        roundedRect(pos.x - 58, baseY - pos.h, 116, pos.h, 12);
+        ctx.clip();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.fillRect(pos.x - 58, baseY - pos.h, 116, 10);
+        ctx.restore();
+
+        // número do rank
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.font = "900 30px 'Baloo 2', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${rankIdx + 1}`, pos.x, baseY - pos.h / 2 + 11);
+
+        if (r) {
+            const avatarY = baseY - pos.h - (slot === 1 ? 56 : 46);
+            const avatarSize = slot === 1 ? 76 : 58;
+
+            // coroa no 1º lugar
+            if (slot === 1) {
+                const bounce = Math.sin(frameCounter * 0.12) * 4;
+                ctx.font = "34px sans-serif";
+                ctx.fillText("👑", pos.x, avatarY - avatarSize / 2 - 14 + bounce);
+            }
+
+            // anel de glow atrás do avatar
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(pos.x, avatarY, avatarSize / 2 + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = pos.ring;
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 20; ctx.shadowColor = pos.ring;
+            ctx.stroke();
+            ctx.restore();
+
+            // avatar (foto real ou iniciais como fallback)
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(pos.x, avatarY, avatarSize / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            if (r.avatar && r.avatar.complete && r.avatar.naturalWidth) {
+                ctx.drawImage(r.avatar, pos.x - avatarSize / 2, avatarY - avatarSize / 2, avatarSize, avatarSize);
+            } else {
+                ctx.fillStyle = "#141414";
+                ctx.fillRect(pos.x - avatarSize / 2, avatarY - avatarSize / 2, avatarSize, avatarSize);
+                ctx.fillStyle = "#fff";
+                ctx.font = `800 ${Math.round(avatarSize * 0.42)}px 'Baloo 2', sans-serif`;
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText((r.name || "?").substring(0, 1).toUpperCase(), pos.x, avatarY + 2);
+                ctx.textBaseline = "alphabetic";
+            }
+            ctx.restore();
+
+            // medalha
+            ctx.font = `${slot === 1 ? 26 : 20}px sans-serif`;
+            ctx.fillText(['🥈', '🥇', '🥉'][slot], pos.x, avatarY + avatarSize / 2 + (slot === 1 ? 22 : 18));
+        }
+    });
+
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.font = "bold 13px 'Rajdhani', sans-serif";
+    ctx.fillText("Próxima corrida começando...", 300, 675);
+}
+
+function autoReset() {
+    showPodiumScreen = true;
+    generateConfetti();
+    setTimeout(() => {
+        showPodiumScreen = false; raceStarted = false; winnerDeclared = false; cameraX = 0; activeFoods = []; particles = [];
+        const winners = runners.filter(r => r.rank >= 1 && r.rank <= 3).sort((a, b) => a.rank - b.rank);
+        winners.forEach(r => { r.x = 150; r.finished = false; r.rank = 0; r.boostQueue = []; });
+        const newPlayers = waitingQueue.splice(0, 8 - winners.length);
+        runners = [...winners, ...newPlayers];
+        runners.forEach((r, i) => { r.y = i * LANE_H + PADDING_TOP + (LANE_H / 2); r.baseSpeed = 7.5 + (Math.random() * 0.8); });
+        updateQueueUI();
+        if (runners.length === 8) startCountdown();
+    }, 5000);
+}
+
+function updateQueueUI() {
+    document.getElementById('waiting-room').innerHTML = waitingQueue.map((p) => `
+        <div class="waiting-card">
+            ${p.avatarUrl
+                ? `<img class="waiting-avatar" style="--accent:${CAR_COLORS[p.type] || '#2ecc71'}" src="${p.avatarUrl}">`
+                : `<div class="waiting-avatar" style="--accent:${CAR_COLORS[p.type] || '#2ecc71'}">${p.name.substring(0,1).toUpperCase()}</div>`
+            }
+        </div>
+    `).join('');
+}
+
+function startCountdown() {
+    lastTop3Key = ""; lastNarrationFrame = -9999;
+    countdown = 0; playCountdownBeep();
+    setTimeout(() => { countdown = 1; playCountdownBeep(); }, 1000);
+    setTimeout(() => { countdown = 2; playCountdownBeep(); }, 2000);
+    setTimeout(() => { countdown = 3; playGoHorn(); raceStarted = true; setTimeout(() => countdown = -1, 1000); }, 3000);
+}
+
+function handleNewPlayer(type, userName, avatarUrl = null) {
+    if (runners.some(r => r.name === userName) || waitingQueue.some(w => w.name === userName)) return;
+    const finalType = (type === 'random' || !CAR_TYPES.includes(type)) ? CAR_TYPES[Math.floor(Math.random() * CAR_TYPES.length)] : type;
+    const pData = { type: finalType, name: userName, x: 150, boostQueue: [], boostActive: false, boostColor: 'white', finished: false, rank: 0, baseSpeed: 7.5 + Math.random() * 0.8, avatar: null, avatarUrl: avatarUrl, laneOffset: Math.random() * 10 };
+    if (avatarUrl) {
+        if (!avatarCache[avatarUrl]) {
+            const img = new Image();
+            img.src = avatarUrl;
+            avatarCache[avatarUrl] = img;
+        }
+        pData.avatar = avatarCache[avatarUrl];
+    }
+    if (runners.length < 8 && !raceStarted && !showPodiumScreen) {
+        pData.y = runners.length * LANE_H + PADDING_TOP + (LANE_H / 2);
+        runners.push(pData); if (runners.length === 8) startCountdown();
+    } else { waitingQueue.push(pData); updateQueueUI(); }
+}
+
+function playerSelfSpawn() { const n = document.getElementById('player-name').value.trim(); if (n) handleNewPlayer('random', n); }
+function playerSelfNitro() { const n = document.getElementById('player-name').value.trim(); const p = runners.find(r => r.name === n); if (p && !p.finished && raceStarted) { activeFoods.push({ powerKey: "NITRO_D3", x: p.x + 500, y: p.y, targetName: n, collected: false }); } }
+
+// ---------- executa uma ação de jogo (spawn, nitro, coração) para um usuário ----------
+function executeAction(action, user, avatarUrl = null) {
+    if (!action) return;
+    if (action.startsWith("SPAWN_")) {
+        handleNewPlayer(action.split("_")[1].toLowerCase(), user, avatarUrl);
+    } else if (action.startsWith("NITRO_") || action === "CORACAO") {
+        const p = runners.find(r => r.name === user);
+        if (p && !p.finished && raceStarted) {
+            activeFoods.push({ powerKey: action, x: p.x + 500, y: p.y, targetName: user, collected: false });
+        }
+    }
+}
+
+function testTrigger(key) {
+    const action = eventMappings[key];
+    if (!action) { alert("Nenhuma ação configurada para: " + key); return; }
+    const testUser = (runners[0] && runners[0].name) || "Teste_" + Math.floor(Math.random() * 999);
+    executeAction(action, testUser);
+}
+
+// ---------- sincroniza o dropdown de presentes com o campo de comando ----------
+function syncGiftInput() {
+    const sel = document.getElementById('giftSelector');
+    const input = document.getElementById('cmdInput');
+    if (sel.value === "CUSTOM" || sel.value === "") { input.value = ""; input.focus(); }
+    else { input.value = sel.value; }
+}
+
+function toggleModal() {
+    const m = document.getElementById('configModal');
+    m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+    if (m.style.display === 'block') {
+        document.getElementById('likeThresholdInput').value = likeThreshold;
+        document.getElementById('likeActionSelect').value = eventMappings['curtida_like'] || 'CORACAO';
+        document.getElementById('memberActionSelect').value = eventMappings['membro'] || 'SPAWN_RANDOM';
+        document.getElementById('shareActionSelect').value = eventMappings['compartilhar'] || 'SPAWN_RANDOM';
+        renderEvents();
+    }
+}
+
+function saveLikeConfig() {
+    likeThreshold = parseInt(document.getElementById('likeThresholdInput').value) || 10;
+    localStorage.setItem('gp_like_threshold', likeThreshold);
+    eventMappings['curtida_like'] = document.getElementById('likeActionSelect').value;
+    localStorage.setItem('gp_events', JSON.stringify(eventMappings));
+    renderEvents();
+}
+
+function saveMemberConfig() {
+    eventMappings['membro'] = document.getElementById('memberActionSelect').value;
+    localStorage.setItem('gp_events', JSON.stringify(eventMappings));
+    renderEvents();
+}
+
+function saveShareConfig() {
+    eventMappings['compartilhar'] = document.getElementById('shareActionSelect').value;
+    localStorage.setItem('gp_events', JSON.stringify(eventMappings));
+    renderEvents();
+}
+
+function addEvent() {
+    const cmd = document.getElementById('cmdInput').value.trim().toLowerCase();
+    const act = document.getElementById('actionSelect').value;
+    if (cmd) {
+        eventMappings[cmd] = act;
+        localStorage.setItem('gp_events', JSON.stringify(eventMappings));
+        document.getElementById('cmdInput').value = "";
+        document.getElementById('giftSelector').value = "";
+        renderEvents();
+    }
+}
+function removeEvent(cmd) { delete eventMappings[cmd]; localStorage.setItem('gp_events', JSON.stringify(eventMappings)); renderEvents(); }
+function renderEvents() {
+    const labels = { "membro": "👑 Membro (Member)", "compartilhar": "📤 Compartilhamento (Share)", "curtida_like": "⚡ A cada " + likeThreshold + " Likes" };
+    document.getElementById('event-list').innerHTML = Object.entries(eventMappings)
+        .map(([cmd, act]) => {
+            const label = labels[cmd] || cmd;
+            const delBtn = labels[cmd] ? '' : `<span class="btn-del" onclick="removeEvent('${cmd}')">✕</span>`;
+            return `<div class="event-item"><span>${label} → ${act}</span><div class="event-actions-group"><button class="btn-test" onclick="testTrigger('${cmd}')">TESTAR</button>${delBtn}</div></div>`;
+        })
+        .join('') || '<div style="padding:8px; font-size:11px; color:#666; text-align:center;">Nenhum comando cadastrado ainda.</div>';
+}
+
+function connectTikFinity() {
+    const socket = new WebSocket('ws://localhost:21213/');
+    socket.onopen = () => { document.getElementById('connDot').classList.add('online'); };
+    socket.onmessage = (event) => {
+        try {
+            const res = JSON.parse(event.data);
+            const d = res.data || res;
+            if (!d) return;
+            let user = d.nickname || d.uniqueId || "Player";
+            let avatarUrl = d.profilePictureUrl || d.profilePicUrl || d.avatar || null;
+            let triggerKey = "";
+            let count = 1;
+            const ev = (res.event || "").toLowerCase();
+
+            if (ev === "gift") { triggerKey = (d.giftId || d.giftName || "").toString().toLowerCase(); }
+            else if (ev === "chat") { triggerKey = (d.comment || "").toLowerCase().trim(); }
+            else if (ev === "command") { triggerKey = (d.command || "").toLowerCase(); }
+            else if (ev === "member" || ev === "subscribe") { triggerKey = "membro"; }
+            else if (ev === "share") { triggerKey = "compartilhar"; }
+            else if (ev === "like") {
+                const likeCount = parseInt(d.likeCount) || 1;
+                likeCounter += likeCount;
+                const action = eventMappings['curtida_like'];
+                if (action && likeThreshold > 0) {
+                    while (likeCounter >= likeThreshold) {
+                        likeCounter -= likeThreshold;
+                        executeAction(action, user, avatarUrl);
+                    }
+                }
+                return;
+            }
+            else { triggerKey = ev; }
+
+            if (!triggerKey) return;
+            const action = eventMappings[triggerKey];
+            if (action) {
+                for (let i = 0; i < count; i++) { executeAction(action, user, avatarUrl); }
+            }
+        } catch (err) {
+            console.error("Erro ao processar evento do TikFinity (ignorado):", err);
+        }
+    };
+    socket.onclose = () => { document.getElementById('connDot').classList.remove('online'); setTimeout(connectTikFinity, 5000); };
+}
+
+loadAssets(); updateWinRankingUI(); connectTikFinity(); update();
+</script>
+</body>
+</html>
